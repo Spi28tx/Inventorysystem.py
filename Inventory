@@ -1,0 +1,105 @@
+import os
+
+class RPGInventory:
+    def __init__(self, filename="inventory.txt"):
+        self.filename = filename
+        self.inventory = []
+        self.load_inventory()
+
+    def load_inventory(self):
+        """Auto-load inventory from file"""
+        try:
+            with open(self.filename, 'r') as file:
+                self.inventory = [line.strip() for line in file.readlines()]
+        except FileNotFoundError:
+            # File doesn't exist yet, start with empty inventory
+            self.inventory = []
+        except Exception as e:
+            print(f"Error loading inventory: {e}")
+            self.inventory = []
+
+    def save_inventory(self):
+        """Auto-save inventory to file"""
+        try:
+            with open(self.filename, 'w') as file:
+                for item in self.inventory:
+                    file.write(item + '\n')
+        except Exception as e:
+            print(f"Error saving inventory: {e}")
+
+    def add_item(self, item_name):
+        """Add item to inventory with capitalize mode"""
+        capitalized_item = item_name.capitalize()
+        self.inventory.append(capitalized_item)
+        self.save_inventory()
+        print(f"{capitalized_item} has been added to your inventory.")
+
+    def remove_item(self, item_name):
+        """Remove item from inventory"""
+        capitalized_item = item_name.capitalize()
+        try:
+            self.inventory.remove(capitalized_item)
+            self.save_inventory()
+            print(f"{capitalized_item} has been removed from your inventory.")
+        except ValueError:
+            print(f"{capitalized_item} not found in your inventory.")
+
+    def view_item(self, item_name):
+        """View item count in inventory"""
+        capitalized_item = item_name.capitalize()
+        count = self.inventory.count(capitalized_item)
+        if count > 0:
+            print(f"You have {count} {capitalized_item}")
+        else:
+            print(f"You have 0 {capitalized_item}")
+
+    def display_menu(self):
+        """Display the main menu"""
+        print("🌟RPG Inventory🌟")
+        print("1: Add 2: Remove 3: View", end=" > ")
+
+    def run(self):
+        """Main game loop"""
+        while True:
+            self.display_menu()
+            try:
+                choice = input().strip()
+
+                if choice == '1':
+                    item = input("Input the item to add: > ").strip()
+                    if item:
+                        self.add_item(item)
+                    else:
+                        print("Please enter a valid item name.")
+
+                elif choice == '2':
+                    item = input("Input the item to remove: > ").strip()
+                    if item:
+                        self.remove_item(item)
+                    else:
+                        print("Please enter a valid item name.")
+
+                elif choice == '3':
+                    item = input("Input the item to view: > ").strip()
+                    if item:
+                        self.view_item(item)
+                    else:
+                        print("Please enter a valid item name.")
+
+                elif choice.lower() in ['q', 'quit', 'exit']:
+                    print("Thanks for playing!")
+                    break
+
+                else:
+                    print("Invalid choice. Please enter 1, 2, or 3.")
+
+            except KeyboardInterrupt:
+                print("\nThanks for playing!")
+                break
+            except Exception as e:
+                print(f"An error occurred: {e}")
+
+# Run the inventory system
+if __name__ == "__main__":
+    inventory = RPGInventory()
+    inventory.run()
